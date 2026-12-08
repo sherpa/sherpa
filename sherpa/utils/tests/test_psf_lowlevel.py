@@ -33,8 +33,8 @@ def test_exports():
                 'pad_bounding_box', 'pad_data', 'set_origin',
                 'tcdData', 'unpad_data']
 
-    found = [n for n in dir(_psf) if not n.startswith('_')]
-    assert found == expected
+    assert sorted(_psf.__all__) == expected
+    assert all(hasattr(_psf, name) for name in expected)
 
 
 def test_create_tcdData():
@@ -181,7 +181,7 @@ def test_xpad_data_error4(func):
     if func.__name__ == 'pad_data':
         emsg = 'Padding dimension not supported'
     else:
-        emsg = 'unpadding kernel failed-dimension unsupported'
+        emsg = 'unpadding kernel failed: dimension 3 unsupported'
 
     with pytest.raises(TypeError,
                        match=f"^{emsg}$"):
@@ -331,6 +331,8 @@ def test_convolve_kernel_cache():
     [([5], [4], [2], 1, None, 1, [4, 5, 1, 2], [-2], [2]),
      ([4, 3], [3, 2], [0, 0], 0, None, 1,
       [1, 2, 3, 5, 6, 7], [0, 0], [2, 2]),
+     ([4, 3], [3, 2], [-1, -1], 0, None, 1,
+      [12, 9, 10, 4, 1, 2], [-1, -1], [1, 1]),
      ([5], [9], [2], 0, None, 1, [1, 2, 3, 4, 5], [0], [5]),
      ([5], [4], [2.0], 1, [0.125, 0.25, 0.5, 1.25, 2.5], 0.5,
       [1.25, 2.5, 0.125, 0.25], [-2], [2])])
