@@ -35,8 +35,6 @@ Sherpa has the following requirements:
 
 * Python 3.11 to 3.14 (there is no support for free-threaded Python)
 * NumPy
-* `pkg-config` (used to find the FFTW3 library and headers, see next line)
-* `FFTW <https://www.fftw.org/>`_
 * a C compiler supporting the C11 standard and a C++ compiler
   supporting the C++20 standard
 * Linux or OS-X (patches to add Windows support are welcome)
@@ -154,7 +152,6 @@ Prerequisites
 The prerequisites for building from source are:
 
 * Python versions: 3.11 to 3.14 (there is no support for free-threaded Python)
-* The FFTW3 library and headers, accessible via `pkg-config`
 * Python packages: ``setuptools``, ``numpy`` (these should be
   automatically installed by ``pip``)
 * System: ``gcc`` and ``g++`` or ``clang`` and ``clang++``, ``flex``,
@@ -268,10 +265,10 @@ coordinate conversions of image data.
 FFTW
 ^^^^
 
-Prior to Sherpa 4.19.0, Sherpa included a copy of the
-`fftw library <https://www.fftw.org/>`_ source
-code and would build it by default. This copy has now been removed
-and access is expected to be provided by ``pkg-config``.
+FFTW is no longer required to build Sherpa. Prior to Sherpa 4.19.0,
+Sherpa included a copy of the `fftw library <https://www.fftw.org/>`_
+source code and would build it by default. The original Meson-based
+build required an external FFTW installation accessible via ``pkg-config``.
 
 .. _build-xspec:
 
