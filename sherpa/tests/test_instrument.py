@@ -562,6 +562,26 @@ def test_psf1d_step_v2():
     assert (y1[1:] > y1[:-1]).all()
 
 
+@pytest.mark.parametrize(
+    "start,expected",
+    [(0, [2.0412078716523214, 2.88015098395654, 2.9962547182486414,
+          2.999970739986317, 2.999999942851536, 1.0824157433046424]),
+     (3, [2.9999999778191562, 2.9999999778191566, 0.023300882505734144,
+          4.5443001734035704e-5, 2.2180843828323304e-8, 2.2180843384234095e-8])])
+def test_psf_radial_step(start, expected):
+    x = np.arange(start, start + 6, dtype=float)
+    kernel = Gauss1D()
+    kernel.fwhm = 2
+    psf = PSFModel('psf', kernel)
+    psf.radial = 1
+    psf.fold(Data1D('data', x, x * 0))
+    source = StepLo1D()
+    source.xcut = 4.5
+    source.ampl = 3
+
+    assert psf(source)(x) == pytest.approx(expected, abs=1e-12)
+
+
 def test_psf1d_combined():
     """This is based on
     sherpa.models.tests.test_regrid_unit.test_regrid1_works_with_convolution_style

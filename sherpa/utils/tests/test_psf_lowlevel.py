@@ -272,3 +272,104 @@ def test_convolve_combined_1d():
     # and now with the kernel internally stored
     y2 = tcd.convolve(data, kernel, data.shape, kernel.shape, [0])
     assert y2 == pytest.approx(y)
+
+
+@pytest.mark.parametrize(
+    "data,kernel,origin,expected",
+    [([1, 0, 0, 0, 0], [1, 2, 3], 0, [1, 2, 3, 0, 0]),
+     ([1, 0, 0, 0, 0], [1, 2, 3], 1, [2, 3, 0, 0, 1]),
+     ([1, 0, 0, 0, 0], [1, 2, 3], -1, [3, 0, 0, 1, 2]),
+     ([1, 0], [1, 2, 3, 4], 1, [2, 3, 4, 1]),
+     ([0.25, -1.5, 2.25, 0.5], [0.5, -0.25], 0,
+      [0, -0.8125, 1.5, -0.3125])])
+def test_convolve_origins_and_shape(data, kernel, origin, expected):
+    """Test convolution with different origins and shapes.
+
+    The expected results are calculated from the legacy tcd library.
+    """
+    out = _psf.tcdData().convolve(data, kernel, len(data), len(kernel), origin)
+    assert out == pytest.approx(expected, abs=1e-12)
+
+
+def test_convolve_2d_padded_non_square():
+    """Test convolution with a 2D non-square kernel and data.
+    The data is 3x7, the kernel is 2x2. The output is padded to 3x8, then cropped to 3x7.
+    """
+    # The 7-pixel x axis is padded to 8, then the output is cropped.
+    data = np.arange(21, dtype=float).reshape(3, 7)
+    kernel = np.array([[1, 2], [3, 4]])
+    expected = np.zeros((3, 8))
+    for y in range(3):
+        for x in range(8):
+            for ky in range(2):
+                for kx in range(2):
+                    sx = (x - kx + 1) % 8
+                    sy = (y - ky) % 3
+                    if sx < 7:
+                        expected[y, x] += kernel[ky, kx] * data[sy, sx]
+
+    out = _psf.tcdData().convolve(data.ravel(), kernel.ravel(),
+                                  [7, 3], [2, 2], [1, 0])
+    assert out == pytest.approx(expected[:, :7].ravel(), abs=1e-12)
+
+
+def test_convolve_kernel_cache():
+    """Test that the kernel cache is used and cleared correctly.
+    """
+    obj = _psf.tcdData()
+    data = [1, 0, 0, 0, 0]
+    first = obj.convolve(data, [1, 2, 3], [5], [3], [0])
+    cached = obj.convolve(data, [9, 8, 7], [5], [3], [1])
+    assert cached == pytest.approx(first, abs=1e-12)
+    obj.clear_kernel_fft()
+    updated = obj.convolve(data, [9, 8, 7], [5], [3], [1])
+    assert updated == pytest.approx([8, 7, 0, 0, 9], abs=1e-12)
+
+
+@pytest.mark.parametrize(
+    "dims,new,center,radial,kernel,width,expected,lo,hi",
+    [([5], [4], [2], 1, None, 1, [4, 5, 1, 2], [-2], [2]),
+     ([4, 3], [3, 2], [0, 0], 0, None, 1,
+      [1, 2, 3, 5, 6, 7], [0, 0], [2, 2]),
+     ([5], [9], [2], 0, None, 1, [1, 2, 3, 4, 5], [0], [5]),
+     ([5], [4], [2.0], 1, [0.125, 0.25, 0.5, 1.25, 2.5], 0.5,
+      [1.25, 2.5, 0.125, 0.25], [-2], [2])])
+def test_extract_kernel(dims, new, center, radial, kernel, width, expected, lo, hi):
+    """Test the extract_kernel function with different inputs.
+
+    The goal is to have this as regression test. It reproduces
+    the output of the legacy tcd library.
+    """
+    if kernel is None:
+        kernel = np.arange(1, np.prod(dims) + 1, dtype=float)
+    newdims = np.array(new)
+    out, shape, frac, xlo, xhi = _psf.extract_kernel(
+        kernel, dims, newdims, center, np.zeros(len(dims)),
+        (np.array(dims) - 1) * width, np.full(len(dims), width), radial)
+    assert out == pytest.approx(expected)
+    assert shape == pytest.approx(np.minimum(new, dims))
+    assert newdims == pytest.approx(shape)
+    assert frac == pytest.approx(sum(expected))
+    assert xlo == pytest.approx(lo)
+    assert xhi == pytest.approx(hi)
+
+
+def test_normalize_mutates_and_preserves_zero_sum():
+    """Test that the normalize function mutates the input array and preserves zero-sum arrays."""
+    values = np.array([2., 3.])
+    result = _psf.normalize(values)
+    assert np.shares_memory(result, values)
+    assert values == pytest.approx([0.4, 0.6])
+    assert _psf.normalize([1., -1.]) == pytest.approx([1., -1.])
+
+
+@pytest.mark.parametrize("dims,maximum,expected",
+                         [([4], -1, [1]), ([5], -1, [2]),
+                          ([4, 3], -1, [1, 1]),
+                          ([4, 3], 99, [3, 1])])
+def test_origin_selection(dims, maximum, expected):
+    """This is a regression test for the origin selection logic
+    in the legacy tcd library. It checks that the set_origin function
+    returns the expected origin for given dimensions and maximum values.
+    """
+    assert _psf.set_origin(dims, maximum) == pytest.approx(expected)
