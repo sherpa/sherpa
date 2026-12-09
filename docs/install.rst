@@ -265,10 +265,8 @@ coordinate conversions of image data.
 FFTW
 ^^^^
 
-FFTW is no longer required to build Sherpa. Prior to Sherpa 4.19.0,
-Sherpa included a copy of the `fftw library <https://www.fftw.org/>`_
-source code and would build it by default. The original Meson-based
-build required an external FFTW installation accessible via ``pkg-config``.
+FFTW is no longer required to build Sherpa but some versions of XSPEC (see below)
+require it.
 
 .. _build-xspec:
 
