@@ -142,15 +142,15 @@ jobs:
             os-dir: "osx-64"
             python-version: "3.13"
           - name: MacOS (ARM) Python 3.11
-            os-type: "macos-14"
+            os-type: "macos-latest"
             os-dir: "osx-arm64"
             python-version: "3.11"
           - name: MacOS (ARM) Python 3.12
-            os-type: "macos-14"
+            os-type: "macos-latest"
             os-dir: "osx-arm64"
             python-version: "3.12"
           - name: MacOS (ARM) Python 3.13
-            os-type: "macos-14"
+            os-type: "macos-latest"
             os-dir: "osx-arm64"
             python-version: "3.13"
 
@@ -227,7 +227,7 @@ jobs:
             conda-os: "MacOSX-x86_64"
             os-dir: "osx-64"
           - name: Latest MacOS (ARM) Pre-Deploy Test
-            os: macos-14
+            os: macos-latest
             conda-os: "MacOSX-arm64"
             os-dir: "osx-arm64"
 
