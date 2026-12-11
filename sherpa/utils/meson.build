@@ -2,6 +2,7 @@
 
 sources = [
   '__init__.py',
+  '_psf.py',
   'akima.py',
   'err.py',
   'formatting.py',
@@ -83,35 +84,6 @@ py.extension_module(
   integration_sources,
   subdir: 'sherpa/utils',
   include_directories: integration_include,
-  install: true
-)
-
-# extension: _psf
-#
-psf_sources = [
-  'src/tcd/tcdCastArray.c',
-  'src/tcd/tcdError.c',
-  'src/tcd/tcdFFTConvolve.c',
-  'src/tcd/tcdInitConvolveOut.c',
-  'src/tcd/tcdInitTransform.c',
-  'src/tcd/tcdPadData.c',
-  'src/tcd/tcdPixelArith.c',
-  'src/tcd/tcdTransform.c',
-  'src/_psf.cc'
-]
-
-psf_include = [
-  incdir_numpy,
-  '../include',
-  'src/tcd'
-]
-
-py.extension_module(
-  '_psf',
-  psf_sources,
-  subdir: 'sherpa/utils',
-  include_directories: psf_include,
-  dependencies: [fftw3_dep],
   install: true
 )
 

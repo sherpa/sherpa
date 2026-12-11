@@ -136,14 +136,6 @@ else
   endif
 endif
 
-# The idea is to make FFTW3 an optional dependency, but for now
-# require it is available.
-#
-# Sherpa 4.18.0 and earlier used a built-in copy of FFTW3 if one was
-# not present on the system but this has been dropped.
-#
-fftw3_dep = dependency('fftw3', required : true)
-
 # Configure the XSPEC module. Rather than have a separate
 # build-xspec option (to indicate the module should be built)
 # and xspec-prefix (which is needed when building the module),
@@ -235,7 +227,6 @@ message('Build summary:')
 deps = {
   'region': region_dep,
   'wcssubs': wcssubs_dep,
-  'fftw3': fftw3_dep,      # this is currently a requirement
   'xspec': xspec_dep
 }
 
