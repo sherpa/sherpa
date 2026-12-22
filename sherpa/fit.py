@@ -40,7 +40,7 @@ from sherpa.stats import Stat, Chi2, Chi2Gehrels, Cash, Chi2ModVar, \
     LeastSq, Likelihood
 from sherpa.utils import NoNewAttributesAfterInit, print_fields, erf, \
     bool_cast, list_to_open_interval, sao_fcmp, formatting
-from sherpa.utils.err import DataErr, EstErr, FitErr, SherpaErr
+from sherpa.utils.err import DataErr, EstErr, FitErr
 from sherpa.utils.types import ArrayType, FitFunc, IdType, IdTypes, \
     OptReturn, StatFunc, StatResults
 
@@ -819,8 +819,8 @@ class IterFit:
         ------
         `sherpa.utils.err.FitErr`
             This exception is raised if the statistic is not
-            supported. This method can only be used with
-            Chi-Square statistics with errors.
+            supported, or an option is not valid. This method can
+            only be used with Chi-Square statistics with errors.
 
         Notes
         -----
@@ -857,33 +857,33 @@ class IterFit:
 
         maxiters = self.itermethod_opts['maxiters']
         if not isinstance(maxiters, int):
-            raise SherpaErr(
+            raise FitErr(
                 "'maxiters' value for sigma rejection method must be an integer")
         if maxiters < 1:
-            raise SherpaErr("'maxiters' must be one or greater")
+            raise FitErr("'maxiters' must be one or greater")
 
         hrej = self.itermethod_opts['hrej']
         if not isinstance(hrej, (int, float)):
-            raise SherpaErr(
+            raise FitErr(
                 "'hrej' value for sigma rejection method must be a number")
         if hrej <= 0:
-            raise SherpaErr("'hrej' must be greater than zero")
+            raise FitErr("'hrej' must be greater than zero")
 
         lrej = self.itermethod_opts['lrej']
         # FIXME: [OL] There are more reliable ways of checking if an object
         # is (not) a number.
         if not isinstance(lrej, (int, float)):
-            raise SherpaErr(
+            raise FitErr(
                 "'lrej' value for sigma rejection method must be a number")
         if lrej <= 0:
-            raise SherpaErr("'lrej' must be greater than zero")
+            raise FitErr("'lrej' must be greater than zero")
 
         grow = self.itermethod_opts['grow']
         if not isinstance(grow, int):
-            raise SherpaErr(
+            raise FitErr(
                 "'grow' value for sigma rejection method must be an integer")
         if grow < 0:
-            raise SherpaErr("'grow' factor must be zero or greater")
+            raise FitErr("'grow' factor must be zero or greater")
 
         nfev = 0
         iters = 0
