@@ -1915,7 +1915,7 @@ class TableModel(ArithmeticModel):
     the `ampl` parameter of the model.
 
     ... deprecated:: 4.19.0
-        Use the FixedTableModel or InterpolatedTableModel1D classes instead.
+        Use the `FixedTableModel` or `InterpolatedTableModel1D` classes instead.
 
     Attributes
     ----------
@@ -1935,7 +1935,7 @@ class TableModel(ArithmeticModel):
 
     See Also
     --------
-    Const1D, Scale1D
+    FixedTableModel, InterpolatedTableModel1D, Const1D, Scale1D
 
     Examples
     --------
