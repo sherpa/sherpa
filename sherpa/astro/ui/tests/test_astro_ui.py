@@ -379,6 +379,26 @@ def test_ui_table_model_1d_testfile_fails(clean_astro_ui):
             ui.load_table_model('tbl', f.name)
 
 
+def test_ui_table_model_can_be_used(clean_astro_ui):
+    """Test table model with simple 2D ASCII files
+
+    This should work for any IO backend, because it falls through
+    to the sherpa.io ASCII reader if necessary.
+
+    Regression test for https://github.com/sherpa/sherpa/issues/2558
+    """
+    with NamedTemporaryFile(suffix='.dat', mode='w+') as f:
+        f.write(f'1 1\n2 2\n3 3\n')
+        f.seek(0)
+        ui.load_table_model('tbl', f.name)
+    ui.load_arrays('d', [1.1, 1.2, 1.3], [2.2, 2.3, 2.4])
+    ui.set_model('d', ui.get_model_component('tbl'))
+    assert ui.get_model('d').name == 'interpolatedtablemodel1d.tbl'
+    ui.fit('d')
+    assert fit_res.parvals[0] == pytest.approx(1.913491522731647)
+
+
+
 # Test user model
 @requires_fits
 @requires_data
