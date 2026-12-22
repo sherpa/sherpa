@@ -7861,12 +7861,12 @@ class Session(NoNewAttributesAfterInit):
 
         if x is None:
             tablemodel = FixedTableModel(name=modelname, y=y)
+            self._tbl_models.append(tablemodel)
         else:
             tablemodel = InterpolatedTableModel1D(name=modelname,
             x=x, y=y)
             tablemodel.method = method
         tablemodel.filename = filename
-        self._tbl_models.append(tablemodel)
         self._add_model_component(tablemodel)
 
     # also in sherpa.astro.utils
