@@ -25,9 +25,7 @@ requirements:
   - meson
   - meson-python
   - setuptools
-  - pkg-config
   - six
-  - fftw
 
  run:
   - python

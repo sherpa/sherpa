@@ -949,6 +949,11 @@ def pad_bounding_box(kernel, mask):
        zero everywhere. Cells where the mask is non-zero are
        copied from the kernel.
 
+    Notes
+    -----
+    If the mask has fewer non-zero entries than kernel values, the
+    remaining kernel values are ignored.
+
     Examples
     --------
 

@@ -46,13 +46,9 @@ if [ -n "${BOKEHVER}" ]; then BOKEH="bokeh=${BOKEHVER}"; fi
 if [ -n "${NUMPYVER}" ]; then NUMPY="numpy=${NUMPYVER}"; fi
 if [ -n "${XSPECVER}" ];
  then export XSPEC="xspec-modelsonly=${XSPECVER}";
+      # XSPEC may require FFTW independently of Sherpa.
+      FFTW="fftw pkg-config";
 fi
-
-# Install FFTW rather than use the version bundled with Sherpa.  This
-# requires pkg-config as well, otherwise the build system can not find
-# it!
-#
-FFTW="fftw pkg-config"
 
 echo "dependencies: ${MATPLOTLIB} ${BOKEH} ${NUMPY} ${XSPEC} ${FITSBUILD} ${FFTW}"
 echo "compilers:    ${compilers}"
