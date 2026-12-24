@@ -103,7 +103,7 @@ from sherpa.astro.instrument import create_delta_rmf
 from sherpa.models.model import SimulFitModel
 from sherpa.models.basic import Const1D, Const2D, Gauss1D, Polynom1D,\
     Scale1D, StepLo1D
-from sherpa.utils.err import DataErr, EstErr, FitErr, StatErr, SherpaErr
+from sherpa.utils.err import DataErr, EstErr, FitErr, StatErr
 from sherpa.utils import poisson_noise
 
 from sherpa.stats import LeastSq, Chi2, Chi2Gehrels, Chi2DataVar, \
@@ -3380,23 +3380,20 @@ def test_repeated_model_expression(setup_ldata):
     assert mdl1.ampl.val == pytest.approx(LPAR_AMPL / 2)
 
 
-@pytest.mark.parametrize("arg,value",
-                         [("maxiters", 0),
-                          ("maxiters", 2.3),
-                          ("maxiters", "2"),
-                          ("hrej", "2.3"),
-                          ("hrej", 0),
-                          ("lrej", "2.3"),
-                          ("lrej", 0),
-                          ("grow", "2"),
-                          ("grow", 2.0),
-                          ("grow", -5)
+@pytest.mark.parametrize("arg,value,msg",
+                         [("maxiters", 0, "'maxiters' must be one or greater"),
+                          ("maxiters", 2.3, "'maxiters' value for sigma rejection method must be an integer"),
+                          ("maxiters", "2", "'maxiters' value for sigma rejection method must be an integer"),
+                          ("hrej", "2.3", "'hrej' value for sigma rejection method must be a number"),
+                          ("hrej", 0, "'hrej' must be greater than zero"),
+                          ("lrej", "2.3", "'lrej' value for sigma rejection method must be a number"),
+                          ("lrej", 0, "'lrej' must be greater than zero"),
+                          ("grow", "2", "'grow' value for sigma rejection method must be an integer"),
+                          ("grow", 2.0, "'grow' value for sigma rejection method must be an integer"),
+                          ("grow", -5, "'grow' factor must be zero or greater")
                           ])
-def test_sigmarej_invalid_argument(arg, value):
-    """Check we error out.
-
-    Note that at present the error message is uninformative.
-    """
+def test_sigmarej_invalid_argument(arg, value, msg):
+    """Check we error out."""
 
     x = np.linspace(0, 30, 7)
     y = np.asarray([8.722, 21.012, 30.780, 40.920, 22.84, 59.34, 68.20])
@@ -3411,8 +3408,7 @@ def test_sigmarej_invalid_argument(arg, value):
              'hrej': 3, 'lrej': 3, 'grow': 0}
     iopts[arg] = value
     f = Fit(data, mdl, itermethod_opts=iopts)
-    with pytest.raises(SherpaErr,
-                       match="^Generic Error$"):
+    with pytest.raises(FitErr, match=f"^{msg}$"):
         f.fit()
 
 
