@@ -35,7 +35,7 @@ namespace sherpa { namespace models {
       return EXIT_FAILURE;
     }
 
-    answer = exp ( LGAMMA( arg + 1 ) );
+    answer = LGAMMA( arg + 1 );
     return EXIT_SUCCESS;
 
   }

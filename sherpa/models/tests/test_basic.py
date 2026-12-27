@@ -18,6 +18,8 @@
 #  51 Franklin Street, Fifth Floor, Boston, MA 02110-1301 USA.
 #
 
+import math
+
 import numpy as np
 
 import pytest
@@ -282,3 +284,20 @@ def test_tablemodel_invalid_y(cls):
             tbl.load([1, 2, "x"])
         else:
             tbl.load([3, 4, 5], [1, 2, "x"])
+
+
+def test_poisson_point_ratio():
+    """Ensure Poisson evaluates mu!/x! * exp((x-mu)*log(mu)) via ln(n!)."""
+    mdl = basic.Poisson()
+    mdl.mean = 5.0
+    mdl.ampl = 1.0
+    got = mdl(np.asarray([3.0, 5.0]))
+    assert got[0] == pytest.approx(0.8, rel=1e-12)
+    assert got[1] == pytest.approx(1.0, rel=1e-12)
+
+    mdl.mean = 10.0
+    got_high = mdl(np.asarray([3.0]))[0]
+    expected_high = math.exp(
+        (3.0 - 10.0) * math.log(10.0) + math.lgamma(11.0) - math.lgamma(4.0)
+    )
+    assert got_high == pytest.approx(expected_high, rel=1e-12)
