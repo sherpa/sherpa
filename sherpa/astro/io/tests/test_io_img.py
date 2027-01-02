@@ -388,3 +388,100 @@ def test_read_table_blocks_sent_image(make_data_path):
 
     else:
         assert False, f"unknown backend: {io.backend}"
+
+
+def make_wcs_image(**keys):
+    """A small image with a world coordinate system."""
+
+    fits = pytest.importorskip("astropy.io.fits")
+
+    hdu = fits.PrimaryHDU(np.arange(12, dtype=np.float32).reshape(3, 4))
+    hdu.header.update(CTYPE1="RA---TAN", CRPIX1=2.0, CRVAL1=150.0, CDELT1=-0.01,
+                      CTYPE2="DEC--TAN", CRPIX2=1.5, CRVAL2=2.0, CDELT2=0.02)
+    hdu.header.update(**keys)
+    return hdu
+
+
+# The same rotation as CROTA2=30. Files can have both, so that code
+# which reads CDELT and not the matrix, such as ours, can use CROTA2.
+#
+ROTATED_CD = {"CD1_1": -0.01 * np.cos(np.pi / 6), "CD1_2": -0.02 * 0.5,
+              "CD2_1": -0.01 * 0.5, "CD2_2": 0.02 * np.cos(np.pi / 6)}
+
+PHYSICAL = {"CTYPE1P": "x", "CRPIX1P": 0.5, "CRVAL1P": 100.0, "CDELT1P": 2.0,
+            "CTYPE2P": "y", "CRPIX2P": 0.5, "CRVAL2P": 200.0, "CDELT2P": 4.0,
+            "WCSNAMEP": "PHYSICAL"}
+
+
+@requires_fits
+@requires_wcs
+@pytest.mark.parametrize("keys", [{}, ROTATED_CD, PHYSICAL])
+def test_pyfits_rotated_image(keys):
+    """Compare to AstroPy. See #1875."""
+
+    wcs = pytest.importorskip("astropy.wcs")
+    fits = pytest.importorskip("astropy.io.fits")
+
+    hdu = make_wcs_image(CROTA2=30.0, EQUINOX=1950.0, **keys)
+    x1, x0 = np.mgrid[1:4, 1:5]
+    expected = wcs.WCS(hdu.header).all_pix2world(x0.flatten(), x1.flatten(), 1)
+
+    with io.TemporaryIOBackend("pyfits"):
+        img = io.read_image(fits.HDUList(hdu))
+
+    assert img.eqpos.crota == pytest.approx(30)
+    assert img.eqpos.equinox == pytest.approx(1950)
+    assert img.get_world() == pytest.approx(np.asarray(expected))
+
+
+@requires_fits
+@requires_wcs
+@pytest.mark.parametrize("keys,epoch,equinox",
+                         [({}, 2000, 2000),
+                          ({"EQUINOX": 1950}, 2000, 1950),
+                          ({"EPOCH": 1950.0}, 1950, 1950),
+                          ({"EPOCH": 1950.0, "EQUINOX": 2000.0}, 1950, 2000),
+                          ({"EPOCH": 2015.5, "RADESYS": "ICRS"}, 2015.5, 2000),
+                          ({"EQUINOX": 1975.0}, 2000, 2000),
+                          ({"EQUINOX": "J2000", "CROTA2": True}, 2000, 2000)
+                          ])
+def test_pyfits_unrotated_image(keys, epoch, equinox, tmp_path):
+    """The equinox does not change the coordinates. See #1875."""
+
+    wcs = pytest.importorskip("astropy.wcs")
+    fits = pytest.importorskip("astropy.io.fits")
+
+    infile = tmp_path / "in.fits"
+    outfile = tmp_path / "out.fits"
+    make_wcs_image(**keys).writeto(infile)
+
+    x1, x0 = np.mgrid[1:4, 1:5]
+    unrotated = make_wcs_image().header
+    expected = wcs.WCS(unrotated).all_pix2world(x0.flatten(), x1.flatten(), 1)
+
+    with io.TemporaryIOBackend("pyfits"):
+        img = io.read_image(str(infile))
+        io.write_image(str(outfile), img, ascii=False)
+
+    assert img.get_world() == pytest.approx(np.asarray(expected))
+    assert img.eqpos.epoch == pytest.approx(epoch)
+    assert img.eqpos.equinox == pytest.approx(equinox)
+
+    header = fits.getheader(outfile)
+    assert header.count("EQUINOX") == 1
+    assert header["EQUINOX"] == pytest.approx(equinox)
+
+
+@requires_fits
+@requires_wcs
+def test_pyfits_image_from_memory():
+    """The header can contain NumPy values if it was not read from a file."""
+
+    fits = pytest.importorskip("astropy.io.fits")
+
+    hdu = make_wcs_image(CROTA2=np.float32(30), EQUINOX=np.int64(1950))
+    with io.TemporaryIOBackend("pyfits"):
+        eqpos = io.read_image(fits.HDUList(hdu)).eqpos
+
+    assert eqpos.crota == pytest.approx(30)
+    assert eqpos.equinox == pytest.approx(1950)

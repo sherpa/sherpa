@@ -459,6 +459,18 @@ def _make_wcs(img: fits.ImageHDU) -> tuple[WCS | None, WCS | None]:
 
         return np.array([val1, val2], dtype=SherpaFloat)
 
+    def _get_wcs_value(key: str, default: float) -> float:
+        """WCS scalar keywords. Use the default if it is not a number."""
+
+        val = _try_key(img, key)
+        if isinstance(val, bool):
+            return default
+
+        if isinstance(val, (int, float, np.integer, np.floating)):
+            return float(val)
+
+        return default
+
     cdeltp = _get_wcs_key('CDELT', 'P')
     crpixp = _get_wcs_key('CRPIX', 'P')
     crvalp = _get_wcs_key('CRVAL', 'P')
@@ -478,7 +490,19 @@ def _make_wcs(img: fits.ImageHDU) -> tuple[WCS | None, WCS | None]:
         crpixw = crvalp + (crpixw - crpixp) * cdeltp
 
     if cdeltw is not None and crpixw is not None and crvalw is not None:
-        eqpos = WCS('world', 'WCS', crvalw, crpixw, cdeltw)
+        crota = _get_wcs_value('CROTA2', 0.0)
+        epoch = _get_wcs_value('EPOCH', 2000.0)
+
+        # EPOCH is the old name of EQUINOX. The WCS code supports 1950
+        # and 2000. It can precess the coordinates for other values,
+        # such as when EPOCH is the date of the observation.
+        #
+        equin = _get_wcs_value('EQUINOX', epoch)
+        if equin != 1950:
+            equin = 2000.0
+
+        eqpos = WCS('world', 'WCS', crvalw, crpixw, cdeltw,
+                    crota, epoch, equin)
 
     return sky, eqpos
 
