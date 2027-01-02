@@ -30,7 +30,7 @@ request](https://github.com/sherpa/sherpa/pulls) from your GitHub fork of the
 core developers using the Sherpa repository for development. At present we do
 not have a document describing our suggested development workflow, so we
 suggest you follow the [AstroPy
-workflow](https://docs.astropy.org/en/latest/development/workflow/development_workflow.html)
+workflow](https://docs.astropy.org/en/latest/development/quickstart.html)
 for now. We also do not have a written up set of coding guidelines, so we also
 suggest using the [AstroPy
 guidelines](https://docs.astropy.org/en/latest/development/codeguide.html); the
