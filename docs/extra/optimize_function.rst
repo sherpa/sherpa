@@ -20,7 +20,7 @@ parameters, `lolims` and `hilims` are the bounds of the parameters,
 and the remaining keyword arguments are specific to the optimizer.
 
 These optimizers can be compared to `SciPy's optimiaztion routines
-<https://docs.scipy.org/doc/scipy/reference/tutorial/optimize.html>`_.
+<https://docs.scipy.org/doc/scipy/tutorial/optimize.html>`_.
 
 Examples
 ========
@@ -49,7 +49,7 @@ where `a=2` and `b=10`, so the best-fit location is at::
    functions like this, taken from
    `More, J. J., Garbow, B. S., and Hillstrom, K. E.. Testing unconstrained optimization software. United States: N. p., 1978. Web. doi:10.2172/6650344. <https://www.osti.gov/biblio/6650344>`_.
 
-   The `SciPy optimization tutorial <https://docs.scipy.org/doc/scipy/reference/tutorial/optimize.html>`_
+   The `SciPy optimization tutorial <https://docs.scipy.org/doc/scipy/tutorial/optimize.html>`_
    uses `a=1` and `b=100`.
 
 The function is::
